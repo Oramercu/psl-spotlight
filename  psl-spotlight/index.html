@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PSL Spotlight – Betway Premiership</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy:    { DEFAULT: '#0B2545', light: '#132f56', deep: '#071830' },
+          royal:   { DEFAULT: '#1557B0', light: '#1e6fe8', bright: '#3b9eff' },
+          ice:     { DEFAULT: '#E8F0FE', dim: '#b0c4e8' },
+          gold:    { DEFAULT: '#F0B429', dim: '#c89020' },
+          pitch:   { DEFAULT: '#0f7b3f' },
+          danger:  { DEFAULT: '#e03c3c' },
+        },
+        fontFamily: {
+          display: ['Oswald', 'sans-serif'],
+          serif:   ['Source Serif 4', 'Georgia', 'serif'],
+          sans:    ['IBM Plex Sans', 'sans-serif'],
+        },
+        backgroundImage: {
+          'hero-mesh': "radial-gradient(ellipse 80% 60% at 60% 40%, rgba(21,87,176,0.35) 0%, transparent 65%), radial-gradient(ellipse 50% 50% at 10% 70%, rgba(11,37,69,0.7) 0%, transparent 60%), linear-gradient(160deg, #071830 0%, #0B2545 45%, #0d2f60 100%)",
+          'card-glow': "radial-gradient(ellipse 80% 80% at 50% 0%, rgba(59,158,255,0.08) 0%, transparent 60%)",
+        },
+        keyframes: {
+          fadeUp:  { '0%': { opacity: '0', transform: 'translateY(24px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+          tickerL: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+          pulseDot:{ '0%,100%': { opacity: '1' }, '50%': { opacity: '0.3' } },
+          shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+        },
+        animation: {
+          'fade-up':   'fadeUp 0.7s ease both',
+          'fade-up-2': 'fadeUp 0.7s 0.15s ease both',
+          'fade-up-3': 'fadeUp 0.7s 0.3s ease both',
+          'ticker':    'tickerL 32s linear infinite',
+          'pulse-dot': 'pulseDot 1.4s ease infinite',
+          'shimmer':   'shimmer 2.5s linear infinite',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'IBM Plex Sans', sans-serif; background: #071830; }
+  .font-display { font-family: 'Oswald', sans-serif; }
+  .font-serif   { font-family: 'Source Serif 4', Georgia, serif; }
+
+  /* Noise texture overlay */
+  .noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Pitch lines for hero */
+  .pitch-lines {
+    background-image:
+      repeating-linear-gradient(90deg, transparent, transparent 70px, rgba(59,158,255,0.04) 70px, rgba(59,158,255,0.04) 71px),
+      repeating-linear-gradient(0deg, transparent, transparent 70px, rgba(59,158,255,0.03) 70px, rgba(59,158,255,0.03) 71px);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #071830; }
+  ::-webkit-scrollbar-thumb { background: #1557B0; border-radius: 2px; }
+
+  /* Tab active underline */
+  .tab-btn.active {
+    color: #3b9eff;
+    border-bottom-color: #3b9eff;
+  }
+
+  /* Standings row hover */
+  .standing-row:hover { background: rgba(59,158,255,0.06); }
+
+  /* Card lift */
+  .card-lift { transition: transform 0.28s cubic-bezier(.22,.68,0,1.2), box-shadow 0.28s ease; }
+  .card-lift:hover { transform: translateY(-5px); box-shadow: 0 20px 48px rgba(0,0,0,0.45); }
+
+  /* Read more arrow */
+  .arrow-link::after { content: ' →'; display: inline-block; transition: transform 0.2s; }
+  .arrow-link:hover::after { transform: translateX(5px); }
+
+  /* Gradient border card */
+  .grad-border {
+    position: relative;
+    background: #0f1e38;
+  }
+  .grad-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(59,158,255,0.3), transparent 60%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Shimmer skeleton placeholder */
+  .shimmer-bg {
+    background: linear-gradient(90deg, #132f56 25%, #1a3d6e 50%, #132f56 75%);
+    background-size: 200% 100%;
+    animation: shimmer 2.5s linear infinite;
+  }
+
+  /* Mobile menu */
+  #mobile-menu { transition: max-height 0.35s ease, opacity 0.3s ease; }
+</style>
+</head>
+<body class="text-white antialiased overflow-x-hidden">
+
+<!-- ═══════════════════════════════════════════════
+     STICKY NAVBAR
+════════════════════════════════════════════════ -->
+<header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background: rgba(7,24,48,0.96); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(59,158,255,0.12);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="/mnt/user-data/uploads/logo222-removebg-preview.png" alt="PSL Spotlight" class="h-10 w-auto transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div style="display:none" class="items-center gap-2">
+          <div class="w-8 h-8 bg-royal rounded-sm flex items-center justify-center font-display font-bold text-sm">PSL</div>
+          <span class="font-display text-xl font-bold tracking-wide text-white">PSL <span class="text-royal-bright">Spotlight</span></span>
+        </div>
+        <span class="font-display text-xl font-bold tracking-wide text-white ml-1 hidden sm:block">PSL <span class="text-royal-bright">Spotlight</span></span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1">
+        <a href="#posts"      class="nav-link px-4 py-2 text-xs font-display font-medium tracking-widest uppercase text-ice-dim hover:text-royal-bright transition-colors duration-200">News</a>
+        <a href="#standings"  class="nav-link px-4 py-2 text-xs font-display font-medium tracking-widest uppercase text-ice-dim hover:text-royal-bright transition-colors duration-200">Standings</a>
+        <a href="#matchday"   class="nav-link px-4 py-2 text-xs font-display font-medium tracking-widest uppercase text-ice-dim hover:text-royal-bright transition-colors duration-200">Fixtures</a>
+        <a href="#newsletter" class="nav-link px-4 py-2 text-xs font-display font-medium tracking-widest uppercase text-ice-dim hover:text-royal-bright transition-colors duration-200">Subscribe</a>
+        <a href="#newsletter" class="ml-3 px-5 py-2 bg-royal text-white text-xs font-display font-semibold tracking-widest uppercase hover:bg-royal-bright transition-colors duration-200">Get Updates</a>
+      </nav>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+        <span class="ham-line block w-6 h-0.5 bg-white transition-all duration-300"></span>
+        <span class="ham-line block w-6 h-0.5 bg-white transition-all duration-300"></span>
+        <span class="ham-line block w-4 h-0.5 bg-white transition-all duration-300"></span>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden overflow-hidden max-h-0 opacity-0">
+      <div class="py-4 flex flex-col gap-1 border-t border-white/5">
+        <a href="#posts"      onclick="closeMenu()" class="px-2 py-3 text-sm font-display tracking-widest uppercase text-ice-dim hover:text-royal-bright">News</a>
+        <a href="#standings"  onclick="closeMenu()" class="px-2 py-3 text-sm font-display tracking-widest uppercase text-ice-dim hover:text-royal-bright">Standings</a>
+        <a href="#matchday"   onclick="closeMenu()" class="px-2 py-3 text-sm font-display tracking-widest uppercase text-ice-dim hover:text-royal-bright">Fixtures</a>
+        <a href="#newsletter" onclick="closeMenu()" class="px-2 py-3 text-sm font-display tracking-widest uppercase text-ice-dim hover:text-royal-bright">Subscribe</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     NEWS TICKER
+════════════════════════════════════════════════ -->
+<div class="fixed top-16 left-0 right-0 z-40 bg-royal overflow-hidden" style="height:32px;">
+  <div class="flex items-center h-full gap-0">
+    <div class="flex-shrink-0 bg-navy-deep px-4 h-full flex items-center">
+      <span class="font-display text-xs font-bold tracking-widest uppercase text-royal-bright whitespace-nowrap">⚡ Live</span>
+    </div>
+    <div class="overflow-hidden flex-1">
+      <div class="animate-ticker flex gap-16 whitespace-nowrap">
+        <span class="text-xs font-sans font-medium text-white/90">Sundowns extend lead with 3–0 win over AmaZulu</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Soweto Derby: Pirates 2–1 Chiefs — Full Time</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">SuperSport United sign Cameroonian midfielder</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Cape Town City climb to 5th after away win</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Bafana Bafana call-ups: 4 PSL stars named</span>
+        <span class="text-white/30">◆</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="text-xs font-sans font-medium text-white/90">Sundowns extend lead with 3–0 win over AmaZulu</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Soweto Derby: Pirates 2–1 Chiefs — Full Time</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">SuperSport United sign Cameroonian midfielder</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Cape Town City climb to 5th after away win</span>
+        <span class="text-white/30">◆</span>
+        <span class="text-xs font-sans font-medium text-white/90">Bafana Bafana call-ups: 4 PSL stars named</span>
+        <span class="text-white/30">◆</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════ -->
+<section class="relative min-h-screen flex items-end noise pt-24" style="background-image: radial-gradient(ellipse 70% 55% at 65% 35%, rgba(21,87,176,0.32) 0%, transparent 65%), radial-gradient(ellipse 50% 55% at 15% 75%, rgba(11,37,69,0.75) 0%, transparent 60%), linear-gradient(162deg, #071830 0%, #0B2545 50%, #0d2f60 100%);">
+
+  <!-- Pitch lines -->
+  <div class="pitch-lines absolute inset-0 z-0 pointer-events-none"></div>
+
+  <!-- Decorative circle -->
+  <div class="absolute bottom-[-10%] right-[-5%] w-[600px] h-[600px] rounded-full border border-royal/10 z-0 pointer-events-none"></div>
+  <div class="absolute bottom-[-5%] right-[5%] w-[360px] h-[360px] rounded-full border border-royal/8 z-0 pointer-events-none"></div>
+
+  <!-- Big background number -->
+  <div class="absolute top-1/2 right-8 -translate-y-1/2 font-display font-bold text-[28vw] leading-none text-royal/5 select-none pointer-events-none z-0">26</div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 w-full">
+    <div class="max-w-3xl">
+
+      <!-- Season badge -->
+      <div class="animate-fade-up inline-flex items-center gap-2 border border-royal/40 bg-royal/10 px-4 py-2 mb-6">
+        <span class="w-2 h-2 rounded-full bg-royal-bright animate-pulse-dot"></span>
+        <span class="font-display text-xs font-medium tracking-[0.2em] uppercase text-royal-bright">2025/26 Betway Premiership</span>
+      </div>
+
+      <h1 class="animate-fade-up-2 font-display font-bold leading-[0.92] mb-6 tracking-tight" style="font-size: clamp(52px, 8.5vw, 110px);">
+        The Title Race<br><span class="text-royal-bright">Is On.</span>
+      </h1>
+
+      <p class="animate-fade-up-3 font-sans font-light text-lg text-ice-dim leading-relaxed max-w-xl mb-10" style="animation-delay:0.3s">
+        Mamelodi Sundowns are eleven points clear — but with six rounds remaining, the Soweto giants aren't giving up. Every kick-off counts. We're here for all of it.
+      </p>
+
+      <div class="animate-fade-up flex flex-wrap gap-4" style="animation-delay:0.4s; opacity:0; animation-fill-mode:both">
+        <a href="#posts" class="inline-block px-8 py-3.5 bg-royal hover:bg-royal-bright text-white font-display font-semibold text-sm tracking-widest uppercase transition-all duration-200 hover:-translate-y-0.5">
+          Read Latest
+        </a>
+        <a href="#matchday" class="inline-block px-8 py-3.5 border border-white/20 hover:border-royal-bright text-white hover:text-royal-bright font-display font-semibold text-sm tracking-widest uppercase transition-all duration-200">
+          View Fixtures
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick stat bar -->
+    <div class="mt-16 grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/5" style="animation: fadeUp 0.7s 0.5s ease both; opacity:0; animation-fill-mode:both">
+      <div class="bg-navy-deep/80 px-6 py-5 text-center backdrop-blur-sm">
+        <div class="font-display font-bold text-4xl text-royal-bright">16</div>
+        <div class="font-display text-xs tracking-widest uppercase text-ice-dim mt-1">PSL Clubs</div>
+      </div>
+      <div class="bg-navy-deep/80 px-6 py-5 text-center backdrop-blur-sm">
+        <div class="font-display font-bold text-4xl text-royal-bright">34</div>
+        <div class="font-display text-xs tracking-widest uppercase text-ice-dim mt-1">Matchdays</div>
+      </div>
+      <div class="bg-navy-deep/80 px-6 py-5 text-center backdrop-blur-sm">
+        <div class="font-display font-bold text-4xl text-royal-bright">712</div>
+        <div class="font-display text-xs tracking-widest uppercase text-ice-dim mt-1">Goals</div>
+      </div>
+      <div class="bg-navy-deep/80 px-6 py-5 text-center backdrop-blur-sm">
+        <div class="font-display font-bold text-4xl text-gold">6</div>
+        <div class="font-display text-xs tracking-widest uppercase text-ice-dim mt-1">Games Left</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     RECENT BLOG POSTS
+════════════════════════════════════════════════ -->
+<section id="posts" class="py-24 bg-navy-deep relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Section header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-14 gap-4">
+      <div>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-0.5 bg-royal-bright"></div>
+          <span class="font-display text-xs font-medium tracking-[0.22em] uppercase text-royal-bright">Latest Stories</span>
+        </div>
+        <h2 class="font-display font-bold text-5xl sm:text-6xl tracking-tight leading-none">From The Blog</h2>
+      </div>
+      <a href="#" class="font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors border-b border-royal-bright pb-0.5 self-start sm:self-auto arrow-link">
+        All Articles
+      </a>
+    </div>
+
+    <!-- 3-column grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- CARD 1 – Featured / Large -->
+      <article class="md:col-span-2 grad-border rounded-sm overflow-hidden card-lift cursor-pointer group" style="background:#0d1f3c">
+        <!-- Image placeholder -->
+        <div class="relative overflow-hidden" style="height:280px">
+          <div class="shimmer-bg absolute inset-0"></div>
+          <!-- Decorative pitch circle SVG -->
+          <svg class="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 600 280" fill="none">
+            <circle cx="300" cy="140" r="90" stroke="#3b9eff" stroke-width="1.5"/>
+            <line x1="300" y1="0" x2="300" y2="280" stroke="#3b9eff" stroke-width="1" opacity="0.4"/>
+            <rect x="10" y="90" width="90" height="100" stroke="#3b9eff" stroke-width="1" opacity="0.4"/>
+            <rect x="500" y="90" width="90" height="100" stroke="#3b9eff" stroke-width="1" opacity="0.4"/>
+          </svg>
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0d1f3c] via-transparent to-transparent"></div>
+          <div class="absolute top-4 left-4">
+            <span class="px-3 py-1 bg-royal text-white font-display text-xs font-semibold tracking-widest uppercase">Analysis</span>
+          </div>
+          <!-- Team logo area -->
+          <div class="absolute bottom-4 right-4 opacity-20 font-display font-bold text-7xl text-white leading-none">☀</div>
+        </div>
+        <div class="p-7">
+          <div class="flex items-center gap-3 mb-3 text-xs text-ice-dim font-sans">
+            <span class="text-gold font-medium">Mamelodi Sundowns</span>
+            <span>·</span>
+            <span>May 14, 2026</span>
+            <span>·</span>
+            <span>9 min read</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl sm:text-3xl leading-tight mb-3 group-hover:text-royal-bright transition-colors duration-200">Sundowns Dominance: How Rulani Built the PSL's Greatest Ever Team</h3>
+          <p class="font-serif font-light text-ice-dim text-base leading-relaxed mb-5 line-clamp-2">Eleven points clear with six to play. Their pressing intensity, squad depth and continental experience have produced a side with no visible weakness.</p>
+          <a href="#" class="font-display text-sm font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read Article</a>
+        </div>
+      </article>
+
+      <!-- Right column: two stacked cards -->
+      <div class="flex flex-col gap-5">
+
+        <!-- CARD 2 -->
+        <article class="grad-border rounded-sm overflow-hidden card-lift cursor-pointer group flex flex-col flex-1" style="background:#0d1f3c">
+          <div class="relative overflow-hidden" style="height:150px">
+            <div class="shimmer-bg absolute inset-0" style="background: linear-gradient(90deg, #1a1032 25%, #27184a 50%, #1a1032 75%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite;"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1f3c] via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-3 py-1 bg-danger text-white font-display text-xs font-semibold tracking-widest uppercase">Tactics</span>
+            </div>
+            <div class="absolute bottom-3 right-3 opacity-15 font-display font-bold text-5xl text-white leading-none">☠</div>
+          </div>
+          <div class="p-5 flex flex-col flex-1">
+            <div class="flex items-center gap-2 mb-2 text-xs text-ice-dim font-sans">
+              <span class="text-royal-bright font-medium">Orlando Pirates</span>
+              <span>·</span>
+              <span>6 min read</span>
+            </div>
+            <h3 class="font-display font-bold text-xl leading-snug mb-2 group-hover:text-royal-bright transition-colors duration-200">Pirates' Tactical Shift: The 3–4–3 Experiment That's Paying Off</h3>
+            <a href="#" class="mt-auto font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read Article</a>
+          </div>
+        </article>
+
+        <!-- CARD 3 -->
+        <article class="grad-border rounded-sm overflow-hidden card-lift cursor-pointer group flex flex-col flex-1" style="background:#0d1f3c">
+          <div class="relative overflow-hidden" style="height:150px">
+            <div class="shimmer-bg absolute inset-0" style="background: linear-gradient(90deg, #2a1a0a 25%, #3d2810 50%, #2a1a0a 75%); background-size: 200% 100%; animation: shimmer 2.5s linear infinite;"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1f3c] via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-3 py-1 bg-gold text-navy font-display text-xs font-semibold tracking-widest uppercase">Opinion</span>
+            </div>
+            <div class="absolute bottom-3 right-3 opacity-15 font-display font-bold text-5xl text-white leading-none">★</div>
+          </div>
+          <div class="p-5 flex flex-col flex-1">
+            <div class="flex items-center gap-2 mb-2 text-xs text-ice-dim font-sans">
+              <span class="text-gold font-medium">Kaizer Chiefs</span>
+              <span>·</span>
+              <span>7 min read</span>
+            </div>
+            <h3 class="font-display font-bold text-xl leading-snug mb-2 group-hover:text-royal-bright transition-colors duration-200">Chiefs' Rebuilding Phase: Why Patience Is the Only Option</h3>
+            <a href="#" class="mt-auto font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read Article</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+    <!-- Row 2 – 3 equal cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+      <article class="grad-border rounded-sm overflow-hidden card-lift cursor-pointer group" style="background:#0d1f3c">
+        <div class="relative overflow-hidden" style="height:130px">
+          <div style="background: linear-gradient(135deg, #0a2040, #1a3560); height:100%"></div>
+          <div class="absolute top-3 left-3"><span class="px-3 py-1 bg-pitch text-white font-display text-xs font-semibold tracking-widest uppercase">Match Report</span></div>
+        </div>
+        <div class="p-5">
+          <div class="text-xs text-ice-dim mb-2 font-sans">May 10 · <span class="text-white/60">5 min read</span></div>
+          <h3 class="font-display font-bold text-lg leading-snug mb-3 group-hover:text-royal-bright transition-colors">AmaZulu Shock SuperSport in Injury-Time Thriller</h3>
+          <a href="#" class="font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read</a>
+        </div>
+      </article>
+      <article class="grad-border rounded-sm overflow-hidden card-lift cursor-pointer group" style="background:#0d1f3c">
+        <div class="relative overflow-hidden" style="height:130px">
+          <div style="background: linear-gradient(135deg, #1a2a0a, #243810); height:100%"></div>
+          <div class="absolute top-3 left-3"><span class="px-3 py-1 bg-royal text-white font-display text-xs font-semibold tracking-widest uppercase">Youth</span></div>
+        </div>
+        <div class="p-5">
+          <div class="text-xs text-ice-dim mb-2 font-sans">May 8 · <span class="text-white/60">8 min read</span></div>
+          <h3 class="font-display font-bold text-lg leading-snug mb-3 group-hover:text-royal-bright transition-colors">5 Academy Stars Ready to Break Into the PSL in 2026</h3>
+          <a href="#" class="font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read</a>
+        </div>
+      </article>
+      <article class="grad-border rounded-sm overflow-hidden card-lift cursor-pointer group" style="background:#0d1f3c">
+        <div class="relative overflow-hidden" style="height:130px">
+          <div style="background: linear-gradient(135deg, #1a0a2a, #2e1545); height:100%"></div>
+          <div class="absolute top-3 left-3"><span class="px-3 py-1 bg-gold text-navy font-display text-xs font-semibold tracking-widest uppercase">Transfer</span></div>
+        </div>
+        <div class="p-5">
+          <div class="text-xs text-ice-dim mb-2 font-sans">May 5 · <span class="text-white/60">4 min read</span></div>
+          <h3 class="font-display font-bold text-lg leading-snug mb-3 group-hover:text-royal-bright transition-colors">Transfer Window: Who's Moving, Who's Staying This Summer</h3>
+          <a href="#" class="font-display text-xs font-semibold tracking-widest uppercase text-royal-bright hover:text-white transition-colors arrow-link">Read</a>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     STANDINGS + MATCHDAY (2-col on desktop)
+════════════════════════════════════════════════ -->
+<section id="standings" class="py-24" style="background: #0a1628">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+      <!-- LEFT: Standings Log (3/5) -->
+      <div class="lg:col-span-3">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-0.5 bg-royal-bright"></div>
+          <span class="font-display text-xs font-medium tracking-[0.22em] uppercase text-royal-bright">2025/26 Season</span>
+        </div>
+        <h2 class="font-display font-bold text-5xl tracking-tight leading-none mb-8">Premiership<br>Log</h2>
+
+        <div class="rounded-sm overflow-hidden border border-white/5">
+          <!-- Table header -->
+          <div class="grid text-left px-4 py-3 border-b border-white/8" style="grid-template-columns: 32px 1fr 40px 40px 40px 40px 50px; background:#0d1f3c;">
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim">#</span>
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim">Club</span>
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim text-center">P</span>
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim text-center">W</span>
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim text-center">D</span>
+            <span class="font-display text-xs tracking-widest uppercase text-ice-dim text-center">L</span>
+            <span class="font-display text-xs tracking-widest uppercase text-royal-bright text-center">Pts</span>
+          </div>
+
+          <!-- Standings rows -->
+          <div id="standings-table" class="divide-y divide-white/4"></div>
+        </div>
+
+        <p class="text-xs text-ice-dim/50 font-sans mt-3">* Top 3 qualify for CAF Champions League · Last 2 relegated</p>
+      </div>
+
+      <!-- RIGHT: Matchday Spotlight (2/5) -->
+      <div id="matchday" class="lg:col-span-2">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-0.5 bg-gold"></div>
+          <span class="font-display text-xs font-medium tracking-[0.22em] uppercase text-gold">Matchday Zone</span>
+        </div>
+        <h2 class="font-display font-bold text-5xl tracking-tight leading-none mb-6">Results &amp;<br>Fixtures</h2>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-white/10 mb-5 gap-4">
+          <button onclick="switchTab('results')" id="tab-results" class="tab-btn active pb-3 font-display text-sm font-semibold tracking-widest uppercase border-b-2 transition-colors duration-200">Results</button>
+          <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn pb-3 font-display text-sm font-semibold tracking-widest uppercase border-b-2 border-transparent text-ice-dim transition-colors duration-200">Fixtures</button>
+        </div>
+
+        <!-- Results panel -->
+        <div id="panel-results" class="space-y-2">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Fixtures panel -->
+        <div id="panel-fixtures" class="space-y-2 hidden">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     NEWSLETTER
+════════════════════════════════════════════════ -->
+<section id="newsletter" class="relative py-28 overflow-hidden" style="background: linear-gradient(135deg, #0B2545, #1a3a7c, #0B2545); background-size: 200% 200%;">
+
+  <!-- BG decoration -->
+  <div class="absolute inset-0 pitch-lines opacity-30 pointer-events-none"></div>
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-royal/20 blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-royal/10 blur-3xl pointer-events-none"></div>
+
+  <div class="relative max-w-3xl mx-auto px-4 sm:px-6 text-center z-10">
+    <div class="flex justify-center items-center gap-3 mb-4">
+      <div class="w-8 h-0.5 bg-gold"></div>
+      <span class="font-display text-xs font-medium tracking-[0.22em] uppercase text-gold">Weekly Newsletter</span>
+      <div class="w-8 h-0.5 bg-gold"></div>
+    </div>
+    <h2 class="font-display font-bold leading-tight mb-4 tracking-tight" style="font-size: clamp(40px, 7vw, 76px)">Never Miss<br>A Kick-Off</h2>
+    <p class="font-sans font-light text-ice-dim text-lg leading-relaxed mb-10 max-w-lg mx-auto">Get weekly PSL previews, post-match analysis and exclusive interviews delivered to your inbox every Friday.</p>
+
+    <!-- Form -->
+    <form id="newsletter-form" onsubmit="handleSubscribe(event)" class="flex flex-col sm:flex-row gap-0 max-w-md mx-auto">
+      <input id="email-input" type="email" placeholder="Your email address" required
+        class="flex-1 bg-white/8 border border-white/20 text-white placeholder-white/35 px-5 py-4 font-sans text-sm outline-none focus:border-royal-bright focus:bg-royal/10 transition-all sm:border-r-0" />
+      <button type="submit" class="px-8 py-4 bg-gold hover:bg-gold-dim text-navy font-display font-bold text-sm tracking-widest uppercase transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap">
+        Subscribe
+      </button>
+    </form>
+    <p id="subscribe-msg" class="mt-4 text-sm font-sans text-green-400 hidden">✓ You're subscribed! Welcome to the family.</p>
+    <p class="mt-4 text-xs font-sans text-white/25">No spam. Unsubscribe anytime. Your data stays private.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════ -->
+<footer class="bg-navy-deep border-t border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+      <!-- Brand -->
+      <div class="lg:col-span-1">
+        <div class="flex items-center gap-3 mb-4">
+          <img src="/mnt/user-data/uploads/logo222-removebg-preview.png" alt="PSL Spotlight" class="h-12 w-auto" onerror="this.style.display='none'">
+          <span class="font-display text-xl font-bold text-white">PSL <span class="text-royal-bright">Spotlight</span></span>
+        </div>
+        <p class="font-sans font-light text-sm text-ice-dim leading-relaxed max-w-xs">South Africa's most passionate destination for Betway Premiership coverage, analysis, and debate.</p>
+        <!-- Social -->
+        <div class="flex gap-3 mt-6">
+          <a href="#" class="w-9 h-9 border border-white/10 hover:border-royal-bright flex items-center justify-center text-ice-dim hover:text-royal-bright transition-all text-sm font-display font-bold">𝕏</a>
+          <a href="#" class="w-9 h-9 border border-white/10 hover:border-royal-bright flex items-center justify-center text-ice-dim hover:text-royal-bright transition-all text-sm font-display font-bold">IG</a>
+          <a href="#" class="w-9 h-9 border border-white/10 hover:border-royal-bright flex items-center justify-center text-ice-dim hover:text-royal-bright transition-all text-sm font-display font-bold">FB</a>
+          <a href="#" class="w-9 h-9 border border-white/10 hover:border-royal-bright flex items-center justify-center text-ice-dim hover:text-royal-bright transition-all text-sm font-display font-bold">YT</a>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div>
+        <h4 class="font-display text-xs font-bold tracking-[0.2em] uppercase text-white mb-5">Coverage</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Latest News</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Match Reports</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Transfer Tracker</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Standings</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Fixtures</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-display text-xs font-bold tracking-[0.2em] uppercase text-white mb-5">Clubs</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Mamelodi Sundowns</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Orlando Pirates</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Kaizer Chiefs</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">AmaZulu FC</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">All 16 Teams →</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-display text-xs font-bold tracking-[0.2em] uppercase text-white mb-5">Company</h4>
+        <ul class="space-y-3">
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">About Us</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Write For Us</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Advertise</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="font-sans text-sm text-ice-dim hover:text-royal-bright transition-colors">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
+      <p class="font-sans text-xs text-white/25">© 2026 PSL Spotlight. All rights reserved. Not affiliated with the Premier Soccer League.</p>
+      <p class="font-sans text-xs text-white/20">Made with ❤ for South African football</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════ -->
+<script>
+// ── DATA ──
+const standingsData = [
+  { pos:1, name:'Mamelodi Sundowns', color:'#ffd700', short:'MDS', p:30, w:22, d:5, l:3, pts:71, zone:'champions' },
+  { pos:2, name:'Orlando Pirates',   color:'#ff6600', short:'ORP', p:30, w:18, d:6, l:6, pts:60, zone:'champions' },
+  { pos:3, name:'Kaizer Chiefs',     color:'#ffd700', short:'KCF', p:30, w:16, d:7, l:7, pts:55, zone:'champions' },
+  { pos:4, name:'AmaZulu FC',        color:'#00aaff', short:'AMZ', p:30, w:14, d:8, l:8, pts:50, zone:'' },
+  { pos:5, name:'SuperSport United', color:'#00ccff', short:'SSU', p:30, w:13, d:8, l:9, pts:47, zone:'' },
+  { pos:6, name:'Cape Town City',    color:'#00cc66', short:'CTC', p:30, w:12, d:9, l:9, pts:45, zone:'' },
+  { pos:7, name:'Sekhukhune Utd',    color:'#cc0000', short:'SEK', p:30, w:11, d:9, l:10, pts:42, zone:'' },
+  { pos:8, name:'TS Galaxy',         color:'#9933cc', short:'TSG', p:30, w:10, d:9, l:11, pts:39, zone:'' },
+  { pos:9, name:'Golden Arrows',     color:'#ff9900', short:'ARR', p:30, w:10, d:8, l:12, pts:38, zone:'' },
+  { pos:10, name:'Stellenbosch FC',  color:'#cc3300', short:'STL', p:30, w:8,  d:9, l:13, pts:33, zone:'' },
+  { pos:15, name:'Richards Bay FC',  color:'#ff6699', short:'RBY', p:30, w:5,  d:7, l:18, pts:22, zone:'relegation' },
+  { pos:16, name:'Chippa United',    color:'#33cc99', short:'CHU', p:30, w:4,  d:5, l:21, pts:17, zone:'relegation' },
+];
+
+const resultsData = [
+  { home:'Sundowns',    hs:3, as:0, away:'AmaZulu',   date:'14 May', status:'FT' },
+  { home:'Pirates',     hs:2, as:1, away:'Chiefs',     date:'12 May', status:'FT' },
+  { home:'SuperSport',  hs:1, as:1, away:'Cape Town',  date:'11 May', status:'FT' },
+  { home:'Sekhukhune',  hs:0, as:2, away:'TS Galaxy',  date:'10 May', status:'FT' },
+  { home:'Arrows',      hs:2, as:0, away:'Richards B', date:'9 May',  status:'FT' },
+];
+
+const fixturesData = [
+  { home:'Sundowns',   away:'Pirates',    date:'Sat 18 May',  time:'15:30' },
+  { home:'Chiefs',     away:'SuperSport', date:'Sun 19 May',  time:'15:00' },
+  { home:'Cape Town',  away:'Sekhukhune', date:'Sun 19 May',  time:'17:00' },
+  { home:'AmaZulu',    away:'TS Galaxy',  date:'Wed 22 May',  time:'19:00' },
+  { home:'Arrows',     away:'Chippa',     date:'Sat 25 May',  time:'15:00' },
+];
+
+// ── RENDER STANDINGS ──
+function renderStandings() {
+  const tbody = document.getElementById('standings-table');
+  tbody.innerHTML = standingsData.map(t => {
+    const isTop3 = t.pos <= 3;
+    const isRel  = t.zone === 'relegation';
+    const rowBg  = isTop3 ? 'background:rgba(30,111,232,0.06)' : '';
+    const posDot = isTop3 ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-royal-bright mr-1"></span>` :
+                  isRel   ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-red-500 mr-1"></span>` : '';
+    return `
+    <div class="standing-row grid items-center px-4 py-3 cursor-pointer transition-colors duration-150"
+         style="grid-template-columns: 32px 1fr 40px 40px 40px 40px 50px; ${rowBg}">
+      <span class="font-display font-semibold text-sm ${isTop3 ? 'text-royal-bright' : 'text-ice-dim'}">${t.pos}</span>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center font-display font-bold text-[9px] text-white" style="background:${t.color}22; border:1px solid ${t.color}55; color:${t.color}">${t.short.slice(0,2)}</div>
+        <span class="font-display font-semibold text-sm truncate ${isTop3 ? 'text-white' : 'text-ice-dim'}">${t.name}</span>
+        ${posDot}
+      </div>
+      <span class="font-sans text-xs text-ice-dim text-center">${t.p}</span>
+      <span class="font-sans text-xs text-ice-dim text-center">${t.w}</span>
+      <span class="font-sans text-xs text-ice-dim text-center">${t.d}</span>
+      <span class="font-sans text-xs text-ice-dim text-center">${t.l}</span>
+      <span class="font-display font-bold text-base text-center ${isTop3 ? 'text-royal-bright' : 'text-white'}">${t.pts}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER MATCHES ──
+function matchCard(m) {
+  return `
+  <div class="rounded-sm px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 transition-colors duration-150" style="background:#0d1f3c; border:1px solid rgba(255,255,255,0.05)">
+    <div class="flex-1 text-right">
+      <span class="font-display font-bold text-sm text-white">${m.home}</span>
+    </div>
+    <div class="text-center px-3 flex-shrink-0">
+      <div class="font-display font-bold text-2xl text-white tracking-wider">${m.hs} <span class="text-white/30">–</span> ${m.as}</div>
+      <div class="font-display text-xs tracking-widest uppercase text-ice-dim/50 mt-0.5">${m.date} · ${m.status}</div>
+    </div>
+    <div class="flex-1 text-left">
+      <span class="font-display font-bold text-sm text-white">${m.away}</span>
+    </div>
+  </div>`;
+}
+
+function fixtureCard(f) {
+  return `
+  <div class="rounded-sm px-4 py-3 flex items-center justify-between gap-2 cursor-pointer hover:bg-white/5 transition-colors duration-150" style="background:#0d1f3c; border:1px solid rgba(255,255,255,0.05)">
+    <div class="flex-1 text-right">
+      <span class="font-display font-bold text-sm text-white">${f.home}</span>
+    </div>
+    <div class="text-center px-3 flex-shrink-0">
+      <div class="font-display font-bold text-lg text-royal-bright tracking-wider">vs</div>
+      <div class="font-display text-xs tracking-widest uppercase text-ice-dim/50 mt-0.5">${f.date} · ${f.time}</div>
+    </div>
+    <div class="flex-1 text-left">
+      <span class="font-display font-bold text-sm text-white">${f.away}</span>
+    </div>
+  </div>`;
+}
+
+function renderMatches() {
+  document.getElementById('panel-results').innerHTML  = resultsData.map(matchCard).join('');
+  document.getElementById('panel-fixtures').innerHTML = fixturesData.map(fixtureCard).join('');
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  ['results','fixtures'].forEach(t => {
+    const btn   = document.getElementById(`tab-${t}`);
+    const panel = document.getElementById(`panel-${t}`);
+    const active = t === tab;
+    btn.classList.toggle('active', active);
+    panel.classList.toggle('hidden', !active);
+  });
+}
+
+// ── HAMBURGER ──
+let menuOpen = false;
+document.getElementById('hamburger').addEventListener('click', () => {
+  menuOpen = !menuOpen;
+  const menu = document.getElementById('mobile-menu');
+  menu.style.maxHeight = menuOpen ? '320px' : '0';
+  menu.style.opacity   = menuOpen ? '1' : '0';
+});
+function closeMenu() {
+  menuOpen = false;
+  const menu = document.getElementById('mobile-menu');
+  menu.style.maxHeight = '0';
+  menu.style.opacity   = '0';
+}
+
+// ── NEWSLETTER ──
+function handleSubscribe(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  const msg = document.getElementById('subscribe-msg');
+  btn.textContent = '✓ Done!';
+  btn.classList.replace('bg-gold','bg-green-500');
+  btn.classList.replace('hover:bg-gold-dim','hover:bg-green-600');
+  btn.classList.replace('text-navy','text-white');
+  msg.classList.remove('hidden');
+  document.getElementById('email-input').value = '';
+  setTimeout(() => {
+    btn.textContent = 'Subscribe';
+    btn.classList.replace('bg-green-500','bg-gold');
+    btn.classList.replace('hover:bg-green-600','hover:bg-gold-dim');
+    btn.classList.replace('text-white','text-navy');
+    msg.classList.add('hidden');
+  }, 4000);
+}
+
+// ── INIT ──
+renderStandings();
+renderMatches();
+</script>
+
+</body>
+</html>
